@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oled_bg">#05070B</color>
+    <color name="cyan_accent">#22D3EE</color>
+    <color name="ic_launcher_bg">#080D16</color>
+</resources>
