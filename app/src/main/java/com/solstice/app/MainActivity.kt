@@ -73,8 +73,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.parseColor("#05070B")
-        window.navigationBarColor = Color.parseColor("#05070B")
+        window.statusBarColor = Color.parseColor("#0E0E10")
+        window.navigationBarColor = Color.parseColor("#0E0E10")
         WindowCompat.setDecorFitsSystemWindows(window, true)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#05070B"))
+            setBackgroundColor(Color.parseColor("#0E0E10"))
             overScrollMode = WebView.OVER_SCROLL_NEVER
         }
         setContentView(webView)
@@ -240,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                     context.startActivity(intent)
                     Toast.makeText(
                         context,
-                        "Enable 'Command Center' in Usage Access, then press Back",
+                        "Enable 'Solstice' in Usage Access, then press Back",
                         Toast.LENGTH_LONG
                     ).show()
                 } catch (_: Exception) {

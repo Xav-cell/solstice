@@ -13,59 +13,108 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Bundle Stockfish 19 WASM & 37 Isolated Solo Instruments & Real Nature Sounds (Offline)
+      - name: Cache bundled offline audio & Stockfish assets
+        id: cache-assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/assets/audio
+            app/src/main/assets/stockfish-19-lite-single.js
+            app/src/main/assets/stockfish-19-lite-single.wasm
+          key: solstice-assets-v1-${{ hashFiles('.github/workflows/build-apk.yml') }}
+
+      - name: Bundle Stockfish 19 WASM & 37 Offline Audio Tracks
+        if: steps.cache-assets.outputs.cache-hit != 'true'
         run: |
+          set -euo pipefail
           mkdir -p app/src/main/assets/audio
-          curl -fsSL "https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js" -o app/src/main/assets/stockfish-19-lite-single.js
-          curl -fsSL "https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm" -o app/src/main/assets/stockfish-19-lite-single.wasm
-          UA="SolsticeApp/1.0 (https://github.com/solstice-app/solstice)"
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Veena_Kinhal_-_01_-_Haratanaya_Sree.ogg" -o app/src/main/assets/audio/veena.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/RanjitMakkuniRagaKaushiKanra.ogg" -o app/src/main/assets/audio/sitar.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Ey_Iran_(santoor)_by_Ruhollah_Khaleghi.ogg" -o app/src/main/assets/audio/santoor.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Bansuri_sample_E_bass.ogg" -o app/src/main/assets/audio/bansuri.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Debussy_-_Syrinx.ogg" -o app/src/main/assets/audio/magic_flute.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Native_American_flute2.ogg" -o app/src/main/assets/audio/spirit_flute.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Sound_of_Armenian_Duduk.ogg" -o app/src/main/assets/audio/duduk.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Bach_-_Partita_For_Solo_Flute_-_Modern_Flute_-_2._Courante.ogg" -o app/src/main/assets/audio/flute.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Sonata_in_in_G_m_J.S.Bach_(1_mov_prelude).ogg" -o app/src/main/assets/audio/violin.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Partita_2_(Gigue)_J.S.Bach.ogg" -o app/src/main/assets/audio/adventure_violin.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg" -o app/src/main/assets/audio/cello.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/W._A._Mozart_-_Adagio_for_glass_harmonica_K_617.ogg" -o app/src/main/assets/audio/glass_harp.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Hangklang_IntroHang.ogg" -o app/src/main/assets/audio/hang_drum.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Glissando_Imprecision_for_2_Harps.ogg" -o app/src/main/assets/audio/harp.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/KevinMacLeod_-_Gregorian_Chant.ogg" -o app/src/main/assets/audio/choir.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Gymnop%C3%A9die_no.3.ogg" -o app/src/main/assets/audio/piano.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Pachelbel_-_Canon_in_D_major,_P._37_(Guitar).ogg" -o app/src/main/assets/audio/guitar.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Jason_Shaw_-_ACOUSTIC_MEDITATION.ogg" -o app/src/main/assets/audio/acoustic.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Johann_Sebastian_Bach_-_Suite_BWV_996,_E_Minor_-_IV_(Sarabande).ogg" -o app/src/main/assets/audio/lute.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Frescobaldi_Kyrie_della_Domenica.ogg" -o app/src/main/assets/audio/organ.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/988-aria.lehman1.ogg" -o app/src/main/assets/audio/harpsichord.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/St_James_Infirmary_by_Julien_Grandgagnage-tenor_sax.oga" -o app/src/main/assets/audio/smoky_sax.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/If_I_Should_Lose_You-by_Julien_Grandgagnage-altosax.oga" -o app/src/main/assets/audio/alto_sax.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Embraceable-you-tenor-sax-by-JGrandgagnage.ogg" -o app/src/main/assets/audio/sax.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Marineband1.ogg" -o app/src/main/assets/audio/harmonica.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Blues_Harp1.ogg" -o app/src/main/assets/audio/blues_harp.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Bodhran-improvisation_hinnerk-ruemenapf.ogg" -o app/src/main/assets/audio/drum_bodhran.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Audio_percusi%C3%B3n_africana.ogg" -o app/src/main/assets/audio/drum_djembe.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Darbuka.ogg" -o app/src/main/assets/audio/drum_darbuka.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_against_the_window.ogg" -o app/src/main/assets/audio/rain.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_and_thunder_(1).ogg" -o app/src/main/assets/audio/thunder.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Water_on_Rocks.ogg" -o app/src/main/assets/audio/waterfall.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Country_night_noise.ogg" -o app/src/main/assets/audio/crickets.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Gentle_wind_after_shower_accompanied_by_thunders.ogg" -o app/src/main/assets/audio/wind.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Campfire_sound_ambience.ogg" -o app/src/main/assets/audio/campfire.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Seasound.ogg" -o app/src/main/assets/audio/ocean.ogg
-          curl -fsSL -A "$UA" "https://commons.wikimedia.org/wiki/Special:FilePath/Homer_Denney_-_Chimes_(1910).ogg" -o app/src/main/assets/audio/chimes.ogg
-          ls -lh app/src/main/assets/stockfish-19-lite-single.* app/src/main/assets/audio/*
+          UA="SolsticeApp/1.0 (https://github.com/solstice-app/solstice; open-source-build)"
+
+          fetch_file() {
+            local url="$1"
+            local dest="$2"
+            local required="${3:-false}"
+            if [ -s "$dest" ] && [ "$(wc -c < "$dest")" -gt 2048 ]; then
+              return 0
+            fi
+            local attempt=1
+            local wait_sec=3
+            while [ "$attempt" -le 6 ]; do
+              if curl -fsSL -A "$UA" --connect-timeout 20 --max-time 90 "$url" -o "$dest.tmp" \
+                 && [ -s "$dest.tmp" ] && [ "$(wc -c < "$dest.tmp")" -gt 2048 ]; then
+                mv "$dest.tmp" "$dest"
+                sleep 1.2
+                return 0
+              fi
+              rm -f "$dest.tmp"
+              echo "Retry $attempt/6 for $(basename "$dest") after ${wait_sec}s..."
+              sleep "$wait_sec"
+              wait_sec=$((wait_sec * 2))
+              if [ "$wait_sec" -gt 30 ]; then wait_sec=30; fi
+              attempt=$((attempt + 1))
+            done
+            if [ "$required" = "true" ]; then
+              echo "ERROR: Failed to download required asset: $dest"
+              return 1
+            fi
+            echo "WARN: Skipping $(basename "$dest") after 6 attempts"
+            return 0
+          }
+
+          # Required: Stockfish 19 WASM engine
+          fetch_file "https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.js" "app/src/main/assets/stockfish-19-lite-single.js" true
+          fetch_file "https://github.com/nmrugg/stockfish.js/releases/download/v19.0.1/stockfish-19-lite-single.wasm" "app/src/main/assets/stockfish-19-lite-single.wasm" true
+
+          # 37 Solo Instruments & Real Field-Recorded Nature Sounds (paced to avoid Wikimedia 429)
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Veena_Kinhal_-_01_-_Haratanaya_Sree.ogg" "app/src/main/assets/audio/veena.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/RanjitMakkuniRagaKaushiKanra.ogg" "app/src/main/assets/audio/sitar.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Ey_Iran_(santoor)_by_Ruhollah_Khaleghi.ogg" "app/src/main/assets/audio/santoor.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Bansuri_sample_E_bass.ogg" "app/src/main/assets/audio/bansuri.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Debussy_-_Syrinx.ogg" "app/src/main/assets/audio/magic_flute.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Native_American_flute2.ogg" "app/src/main/assets/audio/spirit_flute.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Sound_of_Armenian_Duduk.ogg" "app/src/main/assets/audio/duduk.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Bach_-_Partita_For_Solo_Flute_-_Modern_Flute_-_2._Courante.ogg" "app/src/main/assets/audio/flute.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Sonata_in_in_G_m_J.S.Bach_(1_mov_prelude).ogg" "app/src/main/assets/audio/violin.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Partita_2_(Gigue)_J.S.Bach.ogg" "app/src/main/assets/audio/adventure_violin.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/JOHN_MICHEL_CELLO-J_S_BACH_CELLO_SUITE_1_in_G_Prelude.ogg" "app/src/main/assets/audio/cello.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/W._A._Mozart_-_Adagio_for_glass_harmonica_K_617.ogg" "app/src/main/assets/audio/glass_harp.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Hangklang_IntroHang.ogg" "app/src/main/assets/audio/hang_drum.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Glissando_Imprecision_for_2_Harps.ogg" "app/src/main/assets/audio/harp.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/KevinMacLeod_-_Gregorian_Chant.ogg" "app/src/main/assets/audio/choir.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Gymnop%C3%A9die_no.3.ogg" "app/src/main/assets/audio/piano.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Pachelbel_-_Canon_in_D_major,_P._37_(Guitar).ogg" "app/src/main/assets/audio/guitar.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Jason_Shaw_-_ACOUSTIC_MEDITATION.ogg" "app/src/main/assets/audio/acoustic.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Johann_Sebastian_Bach_-_Suite_BWV_996,_E_Minor_-_IV_(Sarabande).ogg" "app/src/main/assets/audio/lute.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Frescobaldi_Kyrie_della_Domenica.ogg" "app/src/main/assets/audio/organ.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/988-aria.lehman1.ogg" "app/src/main/assets/audio/harpsichord.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/St_James_Infirmary_by_Julien_Grandgagnage-tenor_sax.oga" "app/src/main/assets/audio/smoky_sax.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/If_I_Should_Lose_You-by_Julien_Grandgagnage-altosax.oga" "app/src/main/assets/audio/alto_sax.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Embraceable-you-tenor-sax-by-JGrandgagnage.ogg" "app/src/main/assets/audio/sax.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Marineband1.ogg" "app/src/main/assets/audio/harmonica.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Blues_Harp1.ogg" "app/src/main/assets/audio/blues_harp.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Bodhran-improvisation_hinnerk-ruemenapf.ogg" "app/src/main/assets/audio/drum_bodhran.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Audio_percusi%C3%B3n_africana.ogg" "app/src/main/assets/audio/drum_djembe.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Darbuka.ogg" "app/src/main/assets/audio/drum_darbuka.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_against_the_window.ogg" "app/src/main/assets/audio/rain.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Rain_and_thunder_(1).ogg" "app/src/main/assets/audio/thunder.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Water_on_Rocks.ogg" "app/src/main/assets/audio/waterfall.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Country_night_noise.ogg" "app/src/main/assets/audio/crickets.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Gentle_wind_after_shower_accompanied_by_thunders.ogg" "app/src/main/assets/audio/wind.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Campfire_sound_ambience.ogg" "app/src/main/assets/audio/campfire.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Seasound.ogg" "app/src/main/assets/audio/ocean.ogg"
+          fetch_file "https://commons.wikimedia.org/wiki/Special:FilePath/Homer_Denney_-_Chimes_(1910).ogg" "app/src/main/assets/audio/chimes.ogg"
+
+          echo "Downloaded $(ls app/src/main/assets/audio/*.ogg 2>/dev/null | wc -l)/37 audio tracks"
+          ls -lh app/src/main/assets/stockfish-19-lite-single.* app/src/main/assets/audio/
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
       - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -78,6 +127,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Solstice-v3-2-APK
+          name: Solstice-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
